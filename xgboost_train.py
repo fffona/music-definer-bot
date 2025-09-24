@@ -9,14 +9,14 @@ from PIL import Image
 # Загрузка датасета
 dataset = load_dataset("D:/music-definer-bot/dataset", cache_dir="D:/music-definer-bot/cache")
 
-# Трансформации для изображений ===
+# Трансформации для изображений
 transform = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),
-    transforms.Normalize([0.5], [0.5])  # нормализация
+    transforms.Normalize([0.5], [0.5])
 ])
 
-# === 3. Обертка для датасета ===
+# Обертка для датасета
 class SpectrogramDataset(torch.utils.data.Dataset):
     def __init__(self, hf_dataset, transform=None, label_key="fst_level_label"):
         self.dataset = hf_dataset
@@ -42,18 +42,18 @@ train_loader = DataLoader(SpectrogramDataset(train_data, transform=transform), b
 val_loader   = DataLoader(SpectrogramDataset(val_data, transform=transform), batch_size=32, shuffle=False)
 test_loader  = DataLoader(SpectrogramDataset(test_data, transform=transform), batch_size=32, shuffle=False)
 
-# === 4. Модель ResNet ===
+# Модель ResNet
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model = models.resnet18(pretrained=True)
 model.conv1 = nn.Conv2d(9, 64, kernel_size=7, stride=2, padding=3, bias=False)
 model.fc = nn.Linear(model.fc.in_features, 16)
 model = model.to(device)
 
-# === 5. Оптимизатор и loss ===
+# Оптимизатор и loss
 criterion = nn.CrossEntropyLoss()
 optimizer = optim.Adam(model.parameters(), lr=1e-4)
 
-# === 6. Тренировка ===
+# Тренировка
 num_epochs = 3
 best_val_loss = float("inf")
 for epoch in range(num_epochs):
@@ -78,7 +78,7 @@ for epoch in range(num_epochs):
     epoch_loss = running_loss / len(train_loader)
     print(f"=== Эпоха {epoch+1} завершена. Средний loss: {epoch_loss:.4f} ===")
 
-    # === Валидация ===
+    # Валидация
     model.eval()
     val_loss = 0.0
     correct = 0
@@ -104,5 +104,5 @@ for epoch in range(num_epochs):
         torch.save(model.state_dict(), "resnet_music_genre_best_val.pth")
         print(f"Сохранена лучшая модель по валидации (loss={best_val_loss:.4f})")
 
-# === 7. Сохраняем модель ===
+# Сохраняем модель
 print("Обучение завершено. Лучшая модель сохранена в resnet_music_genre_best_val.pth")
